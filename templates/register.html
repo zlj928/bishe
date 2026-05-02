@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}注册 - 密码管理器{% endblock %}
+{% block auth_content %}
+<div class="auth-grid">
+  <section class="auth-hero">
+    <div>
+      <span class="eyebrow">Create Identity</span>
+      <h1 class="hero-title">创建账户</h1>
+    </div>
+    <div class="hero-metrics">
+      <div class="hero-metric"><div class="small-label mb-2">Key</div><strong>PBKDF2</strong><div class="muted small">密钥派生</div></div>
+      <div class="hero-metric"><div class="small-label mb-2">Vault</div><strong>Local</strong><div class="muted small">本地存储</div></div>
+      <div class="hero-metric"><div class="small-label mb-2">Advice</div><strong>Smart</strong><div class="muted small">安全建议</div></div>
+    </div>
+  </section>
+
+  <section class="card-surface">
+    <div class="badge-soft mb-3">New Account</div>
+    <h2 class="page-title" style="font-size:30px;">创建新账户</h2>
+    <form method="post">
+      <div class="mb-3">
+        <label class="form-label">用户名</label>
+        <input class="form-control" name="username" placeholder="例如 zhangsan" required>
+      </div>
+      <div class="mb-2">
+        <label class="form-label">主密码</label>
+        <div class="input-group">
+          <input class="form-control" type="password" id="reg-password" name="password" oninput="updatePasswordStrength('reg-password','reg-strength','reg-strength-label')" required>
+          <span class="input-group-text"><input class="form-check-input mt-0" type="checkbox" onchange="togglePasswordVisibility(this, 'reg-password')">&nbsp;显示</span>
+        </div>
+      </div>
+      <div class="mb-2"><div id="reg-strength" class="pw-strength-bar"><div class="pw-strength-inner"></div></div><small id="reg-strength-label" class="text-muted">密码强度：</small></div>
+      <div class="mb-3">
+        <label class="form-label">确认密码</label>
+        <div class="input-group">
+          <input class="form-control" type="password" id="reg-confirm" name="confirm" required>
+          <span class="input-group-text"><input class="form-check-input mt-0" type="checkbox" onchange="togglePasswordVisibility(this, 'reg-confirm')">&nbsp;显示</span>
+        </div>
+      </div>
+      <div class="d-flex justify-content-between align-items-center mt-4">
+        <button type="submit" class="btn btn-primary px-4">注册</button>
+        <a href="{{ url_for('login') }}" class="small">已有账户？去登录</a>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

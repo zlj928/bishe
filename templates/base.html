@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}本地密码管理器{% endblock %}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <style>
+    :root{--bg:#eef1f4;--card:rgba(255,255,255,.9);--line:rgba(80,92,105,.15);--text:#19222c;--muted:#697482;--accent:#445668;--accent2:#293340;--shadow:0 18px 48px rgba(20,29,38,.08);--r:22px;--side:252px}
+    *{box-sizing:border-box}html,body{min-height:100%}body{margin:0;color:var(--text);font-family:"Manrope","Noto Sans SC",sans-serif;background:radial-gradient(circle at top right,rgba(77,89,103,.12),transparent 22%),linear-gradient(180deg,#fafbfc,#eef1f4 50%,#e7ebef);letter-spacing:.01em}body:before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(76,88,102,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(76,88,102,.04) 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(180deg,rgba(0,0,0,.72),transparent 78%)}
+    a{text-decoration:none;color:var(--accent)}a:hover{color:var(--accent2)}.auth-shell,.app-shell{position:relative;z-index:1}.auth-shell{min-height:100vh;display:grid;place-items:center;padding:24px 16px}.auth-grid{width:min(1060px,100%);display:grid;grid-template-columns:1.05fr .95fr;gap:22px}.auth-hero,.card-surface,.section-card,.app-sidebar,.app-main{background:var(--card);border:1px solid rgba(255,255,255,.75);backdrop-filter:blur(14px);box-shadow:var(--shadow);border-radius:var(--r)}.auth-hero,.card-surface,.section-card,.app-main{padding:24px}.auth-hero{min-height:600px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(242,246,250,.9))}.eyebrow,.badge-soft{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}.eyebrow:before{content:"";width:8px;height:8px;border-radius:50%;background:linear-gradient(180deg,#93a0b0,#354252)}.hero-title,.page-title{font-weight:800;letter-spacing:-.03em}.hero-title{font-size:clamp(34px,5vw,50px);line-height:1.04;margin:16px 0 12px}.muted,.hero-desc,.page-subtitle,.form-text{color:var(--muted)!important}.hero-metrics,.metric-grid,.sidebar-nav,.helper-list{display:grid;gap:14px}.hero-metrics,.metric-grid{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:24px}.hero-metric,.metric-card,.sidebar-user,.sidebar-tip{padding:16px;border-radius:18px;background:rgba(255,255,255,.78);border:1px solid var(--line);box-shadow:0 8px 22px rgba(20,29,38,.05)}.hero-metric strong,.metric-card strong{display:block;font-size:26px;font-weight:800}.small-label,.form-label,.metric-card small{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent2)}
+    .form-control,.form-select,.input-group-text,.list-group-item{min-height:48px;border-radius:15px;border-color:var(--line);background:rgba(255,255,255,.88);color:var(--text)}.form-control:focus,.form-select:focus{border-color:rgba(68,86,104,.32);box-shadow:0 0 0 4px rgba(68,86,104,.1)}.btn{min-height:46px;border-radius:15px;font-weight:700}.btn-primary{background:linear-gradient(180deg,#526274,#313c4b);border-color:#313c4b;box-shadow:0 12px 22px rgba(49,60,75,.16)}.btn-primary:hover,.btn-primary:focus{background:linear-gradient(180deg,#465567,#27323f);border-color:#27323f}.btn-outline-primary,.btn-outline-secondary,.btn-outline-success,.btn-outline-danger,.btn-outline-info,.btn-secondary{background:rgba(255,255,255,.62);border-color:rgba(80,92,105,.24);color:var(--accent2)}
+    .app-shell{display:grid;grid-template-columns:var(--side) minmax(0,1fr);gap:20px;min-height:100vh;padding:20px}.app-sidebar{padding:18px 14px;position:sticky;top:20px;height:calc(100vh - 40px);display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(242,246,249,.88))}.brand{display:flex;gap:12px;align-items:center;padding:8px 8px 18px;border-bottom:1px solid var(--line);margin-bottom:18px}.brand-icon{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(180deg,#56677b,#2c3744);color:#fff;font-size:22px}.brand h1{font-size:18px;font-weight:800;margin:0}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase}.sidebar-user{margin-bottom:18px}.sidebar-user-name{font-size:18px;font-weight:800}.sidebar-link{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:16px;color:var(--accent2);font-weight:700;border:1px solid transparent;transition:.2s ease}.sidebar-link .icon{width:32px;height:32px;border-radius:12px;display:grid;place-items:center;background:rgba(68,86,104,.08)}.sidebar-link:hover,.sidebar-link.active{background:linear-gradient(180deg,rgba(68,86,104,.12),rgba(68,86,104,.05));border-color:rgba(68,86,104,.14)}.sidebar-tip{margin-top:auto;color:var(--muted);font-size:13px;line-height:1.65}
+    .app-main{background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(244,247,250,.9))}.page-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:22px}.page-title{font-size:clamp(28px,3vw,40px);margin:0 0 6px}.section-title{margin:0 0 6px;font-size:18px;font-weight:800}.table-shell{overflow:hidden;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.8)}.table{margin:0;--bs-table-bg:transparent;--bs-table-striped-bg:rgba(244,247,250,.8);--bs-table-hover-bg:rgba(68,86,104,.05)}.table thead th{background:rgba(242,245,248,.94);color:var(--muted);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;border-bottom-width:1px}.table td,.table th{padding:16px;border-color:rgba(80,92,105,.1)}.alert{border:0;border-radius:16px;box-shadow:0 10px 24px rgba(20,29,38,.07)}.pw-strength-bar{height:8px;border-radius:999px;background:#e3e7ec;overflow:hidden}.pw-strength-inner{height:100%;width:0;border-radius:999px;transition:width .25s ease}.helper-item{padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.72);cursor:pointer;transition:.2s ease;color:var(--muted)}.helper-item:hover{transform:translateY(-1px);background:rgba(68,86,104,.05);color:var(--accent2)}.chat-shell{height:540px;min-height:540px;max-height:540px;display:flex;flex-direction:column;border-radius:20px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(248,250,252,.96),rgba(240,244,247,.88));overflow:hidden}.chat-body{flex:1;min-height:0;padding:20px;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth}.chat-bubble{max-width:85%;padding:15px 17px;border-radius:17px;box-shadow:0 10px 22px rgba(20,29,38,.06);line-height:1.7;white-space:pre-wrap}.chat-bubble.user{align-self:flex-end;background:linear-gradient(180deg,#495769,#2c3642);color:#fff;border-bottom-right-radius:6px}.chat-bubble.ai{align-self:flex-start;background:rgba(255,255,255,.92);border:1px solid var(--line);border-bottom-left-radius:6px}.chat-bubble.thinking{color:var(--muted);font-style:italic;background:rgba(255,255,255,.72);border-style:dashed}.chat-input-bar{padding:18px 20px 20px;border-top:1px solid var(--line);background:rgba(255,255,255,.84)}.modal-content{border:1px solid rgba(255,255,255,.76);border-radius:22px;background:rgba(248,250,252,.95);backdrop-filter:blur(18px)}
+    @media (max-width:1100px){.auth-grid,.app-shell,.hero-metrics,.metric-grid{grid-template-columns:1fr}.app-sidebar{position:static;height:auto}}@media (max-width:768px){.auth-shell,.app-shell{padding:14px}.auth-hero,.card-surface,.section-card,.app-sidebar,.app-main{padding:20px;border-radius:18px}.page-header{flex-direction:column}.chat-bubble{max-width:100%}}
+  </style>
+</head>
+<body>
+  {% if session.username %}
+  <div class="app-shell">
+    <aside class="app-sidebar">
+      <div class="brand"><div class="brand-icon">🛡</div><div><h1>密码保险库</h1><p>Secure Control Center</p></div></div>
+      <div class="sidebar-user"><div class="small-label mb-1">当前会话</div><div class="sidebar-user-name">{{ session.username }}</div><div class="muted small">本地加密 · 风险分析 · 智能建议</div></div>
+      <nav class="sidebar-nav">
+        <a class="sidebar-link {% if request.endpoint == 'vault' %}active{% endif %}" href="{{ url_for('vault') }}"><span class="icon">▣</span><span>密码库总览</span></a>
+        <a class="sidebar-link {% if request.endpoint in ['entry_new', 'entry_edit'] %}active{% endif %}" href="{{ url_for('entry_new') }}"><span class="icon">＋</span><span>新增 / 编辑条目</span></a>
+        <a class="sidebar-link {% if request.endpoint == 'password_generator' %}active{% endif %}" href="{{ url_for('password_generator') }}"><span class="icon">✦</span><span>随机密码生成</span></a>
+        <a class="sidebar-link {% if request.endpoint == 'ai_advisor' %}active{% endif %}" href="{{ url_for('ai_advisor') }}"><span class="icon">◎</span><span>AI 安全助手</span></a>
+        <a class="sidebar-link {% if request.endpoint == 'change_password' %}active{% endif %}" href="{{ url_for('change_password') }}"><span class="icon">⎈</span><span>修改主密码</span></a>
+        <a class="sidebar-link {% if request.endpoint == 'settings' %}active{% endif %}" href="{{ url_for('settings') }}"><span class="icon">⚙</span><span>系统设置</span></a>
+        <a class="sidebar-link" href="{{ url_for('logout') }}"><span class="icon">↗</span><span>安全退出</span></a>
+      </nav>
+      <div class="sidebar-tip"><div class="small-label mb-1">安全提示</div>优先为邮箱、支付、学校和开发平台使用高强度且互不重复的密码，并定期检查泄露风险。</div>
+    </aside>
+    <main class="app-main">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+          <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show mb-3" role="alert">{{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  {% else %}
+  <div class="auth-shell">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      <div style="position:fixed;top:18px;right:18px;z-index:10;width:min(440px,calc(100% - 36px));">
+        {% for category, message in messages %}
+        <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show mb-3" role="alert">{{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    {% endwith %}
+    {% block auth_content %}{% endblock %}
+  </div>
+  {% endif %}
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    function updatePasswordStrength(inputId, barId, labelId){const pwd=document.getElementById(inputId).value;function e(p){if(!p)return{score:0,level:'极弱'};let s=0,l=p.length,c=0,n=0;if(l<=4)s+=5;else if(l<=7)s+=10;else if(l<=11)s+=18;else if(l<=14)s+=22;else s+=25;if(/[a-z]/.test(p))c++;if(/[A-Z]/.test(p))c++;if(/\d/.test(p))c++;if(/[^a-zA-Z0-9]/.test(p))c++;if(c<=1)s+=10;else if(c===2)s+=22;else if(c===3)s+=32;else s+=40;if(/(.)\1{2,}/.test(p))n+=5;if(/0123|1234|2345|3456|4567|5678|6789|9876|8765|7654|6543|5432|4321/.test(p))n+=7;const low=p.toLowerCase();if(/(qwerty|asdfgh|zxcvbn)/.test(low))n+=8;if(['123456','12345678','123456789','password','qwerty','qwerty123','111111','abc123'].includes(low))n+=15;s=Math.max(0,Math.min(100,s-Math.min(n,35)));return{score:s,level:s>=80?'极强':s>=60?'强':s>=40?'中等':s>=20?'弱':'极弱'}}const data=e(pwd),bar=document.getElementById(barId);if(!bar)return;const inner=bar.querySelector('.pw-strength-inner'),label=document.getElementById(labelId);inner.style.width=(data.score||0)+'%';inner.style.backgroundColor=data.score<40?'#c05555':data.score<60?'#c7861d':data.score<80?'#2d8b62':'#44576c';if(label)label.textContent='密码强度：'+data.level+'（'+data.score+'）'}
+    function togglePasswordVisibility(checkbox,inputId){const input=document.getElementById(inputId);input.type=checkbox.checked?'text':'password'}
+    async function checkPasswordPwned(inputId){const pwd=document.getElementById(inputId).value;if(!pwd){alert('请先输入要检测的密码。');return}const resp=await fetch("{{ url_for('api_password_pwned') }}",{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pwd})});const data=await resp.json();if(data.count===-1)alert('无法连接泄露检测服务，请稍后重试。');else if(data.count===0)alert('未在公开泄露库中发现该密码。');else alert('该密码在泄露库中出现 '+data.count+' 次，存在较高风险，请尽快更换！')}
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

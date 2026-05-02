@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ '编辑条目' if entry else '新增条目' }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="badge-soft mb-3">Entry Editor</div>
+    <h1 class="page-title">{{ '编辑条目' if entry else '新增条目' }}</h1>
+    <p class="page-subtitle">为每个网站保存账号、密码、网址与备注，统一纳入加密保险库。</p>
+  </div>
+  <a href="{{ url_for('vault') }}" class="btn btn-outline-secondary">返回密码库</a>
+</div>
+
+<div class="section-card">
+  <form method="post">
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label class="form-label">名称</label>
+        <input class="form-control" name="name" value="{{ entry.name if entry else '' }}" required>
+      </div>
+      <div class="col-md-6 mb-3">
+        <label class="form-label">用户名</label>
+        <input class="form-control" name="username" value="{{ entry.username if entry else '' }}">
+      </div>
+    </div>
+    <div class="mb-2">
+      <label class="form-label">密码</label>
+      <div class="input-group">
+        <input class="form-control" type="password" id="entry-password" name="password" value="{{ entry.password if entry else '' }}" oninput="updatePasswordStrength('entry-password','entry-strength','entry-strength-label')">
+        <span class="input-group-text"><input class="form-check-input mt-0" type="checkbox" onchange="togglePasswordVisibility(this, 'entry-password')">&nbsp;显示</span>
+        <button class="btn btn-outline-secondary" type="button" onclick="checkPasswordPwned('entry-password')">泄露检测</button>
+      </div>
+    </div>
+    <div class="mb-3"><div id="entry-strength" class="pw-strength-bar"><div class="pw-strength-inner"></div></div><small id="entry-strength-label" class="text-muted">密码强度：</small></div>
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label class="form-label">网址</label>
+        <input class="form-control" name="url" value="{{ entry.url if entry else '' }}">
+      </div>
+      <div class="col-md-6 mb-3">
+        <label class="form-label">标签</label>
+        <input class="form-control" name="tags" value="{{ entry.tags if entry else '' }}" placeholder="例如：工作 / 金融 / 社交">
+      </div>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">备注</label>
+      <textarea class="form-control" name="notes" rows="4">{{ entry.notes if entry else '' }}</textarea>
+    </div>
+    <div class="d-flex justify-content-between mt-4">
+      <a href="{{ url_for('vault') }}" class="btn btn-secondary">取消</a>
+      <button type="submit" class="btn btn-primary px-4">保存</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

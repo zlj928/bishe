@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}登录 - 密码管理器{% endblock %}
+{% block auth_content %}
+<div class="auth-grid">
+  <section class="auth-hero">
+    <div>
+      <span class="eyebrow">Vault Access</span>
+      <h1 class="hero-title">密码保险库</h1>
+    </div>
+    <div class="hero-metrics">
+      <div class="hero-metric">
+        <div class="small-label mb-2">Storage</div>
+        <strong>AES</strong>
+        <div class="muted small">加密存储</div>
+      </div>
+      <div class="hero-metric">
+        <div class="small-label mb-2">Analysis</div>
+        <strong>AI</strong>
+        <div class="muted small">安全分析</div>
+      </div>
+      <div class="hero-metric">
+        <div class="small-label mb-2">Privacy</div>
+        <strong>K-Anon</strong>
+        <div class="muted small">泄露检测</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card-surface">
+    <div class="badge-soft mb-3">Secure Sign In</div>
+    <h2 class="page-title" style="font-size:30px;">欢迎登录</h2>
+    <form method="post">
+      <div class="mb-3">
+        <label class="form-label">用户名</label>
+        <input class="form-control" id="login-username" name="username" value="{{ last_username or '' }}" placeholder="输入用户名" required>
+      </div>
+      <div class="mb-2">
+        <label class="form-label">主密码</label>
+        <div class="input-group">
+          <input class="form-control" type="password" id="login-password" name="password" placeholder="输入主密码" required>
+          <span class="input-group-text"><input class="form-check-input mt-0" type="checkbox" onchange="togglePasswordVisibility(this, 'login-password')">&nbsp;显示</span>
+          <button class="btn btn-outline-secondary" type="button" onclick="checkPasswordPwned('login-password')">泄露检测</button>
+        </div>
+      </div>
+      <div class="d-flex justify-content-between align-items-center mt-4">
+        <button type="submit" class="btn btn-primary px-4">登录</button>
+        <a href="{{ url_for('register') }}" class="small">没有账户？去注册</a>
+      </div>
+      <div class="mt-4">
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="collapse" data-bs-target="#account-panel">管理 / 选择账号</button>
+      </div>
+    </form>
+
+    <div class="collapse mt-3" id="account-panel">
+      <div class="section-card">
+        <h3 class="section-title">最近可用账号</h3>
+        {% if users %}
+        <div class="helper-list">
+          {% for u in users %}
+          <div class="helper-item d-flex justify-content-between align-items-center {% if last_username and last_username==u.username %}border border-secondary{% endif %}">
+            <div>
+              <strong>{{ u.display_name or u.username }}</strong>
+              <div class="muted small">{{ u.username }}</div>
+            </div>
+            <button class="btn btn-sm btn-outline-primary" onclick="selectAccount('{{ u.username }}')">使用此账号</button>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="muted small">当前还没有账号，请先注册。</div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  function selectAccount(username) {
+    document.getElementById('login-username').value = username;
+    document.getElementById('login-password').focus();
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block title %}AI 安全助手{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="badge-soft mb-3">Security Assistant</div>
+    <h1 class="page-title">AI 安全助手</h1>
+  </div>
+  <a href="{{ url_for('vault') }}" class="btn btn-outline-secondary">返回密码库</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="section-card h-100">
+      <h2 class="section-title">推荐提问</h2>
+      <div class="helper-list mt-3">
+        <button class="helper-item text-start" type="button" onclick="fillQuestion('为什么这个密码不安全？')">为什么这个密码不安全？</button>
+        <button class="helper-item text-start" type="button" onclick="fillQuestion('如果我是普通用户，先改哪些最划算？')">先改哪些最划算？</button>
+        <button class="helper-item text-start" type="button" onclick="fillQuestion('请帮我找出当前最危险的条目')">找出最危险的条目</button>
+        <button class="helper-item text-start" type="button" onclick="fillQuestion('请给我一份密码整改方案')">生成整改方案</button>
+        <button class="helper-item text-start" type="button" onclick="fillQuestion('当前有哪些弱密码？')">查看弱密码</button>
+        <button class="helper-item text-start" type="button" onclick="fillQuestion('当前有哪些重复密码？')">查看重复密码</button>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="chat-shell">
+      <div class="chat-body" id="chat-log">
+        {% if not history %}
+        <div class="chat-bubble ai">你好，我是 AI 安全助手。你可以直接问我：为什么这个密码不安全、先改哪些最划算、哪些条目风险最高。</div>
+        {% endif %}
+        {% for msg in history %}
+          {% if msg.role == 'user' %}
+            <div class="chat-bubble user">{{ msg.text }}</div>
+          {% else %}
+            <div class="chat-bubble ai">{{ msg.text | nl2br | safe }}</div>
+          {% endif %}
+        {% endfor %}
+        <div id="chat-bottom-anchor" style="height:1px;"></div>
+      </div>
+      <form class="chat-input-bar" id="chat-form" method="post" action="{{ url_for('ai_advisor') }}">
+        <div class="input-group">
+          <input type="text" class="form-control" name="question" id="chat-input" placeholder="输入问题，例如：先改哪些最划算？" required>
+          <button class="btn btn-primary" type="submit" id="send-btn">发送</button>
+        </div>
+        <div class="form-text mt-2" id="typing-indicator" style="display:none;">AI 正在分析风险…</div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const form = document.getElementById('chat-form');
+  const input = document.getElementById('chat-input');
+  const typing = document.getElementById('typing-indicator');
+  const sendBtn = document.getElementById('send-btn');
+  const chatLog = document.getElementById('chat-log');
+  const bottomAnchor = document.getElementById('chat-bottom-anchor');
+  const history = [
+    {% for msg in history %}
+    { role: {{ '"user"' if msg.role == 'user' else '"ai"' }}, text: {{ msg.text|tojson }} },
+    {% endfor %}
+  ];
+
+  function fillQuestion(text) {
+    input.value = text;
+  }
+
+  const AUTO_SCROLL_THRESHOLD = 80;
+  let shouldAutoScroll = true;
+
+  function isNearBottom() {
+    return chatLog.scrollHeight - chatLog.scrollTop - chatLog.clientHeight <= AUTO_SCROLL_THRESHOLD;
+  }
+
+  function scrollToBottomAnchor(force = false) {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (!(force || shouldAutoScroll || isNearBottom())) {
+          return;
+        }
+        const targetTop = Math.max(0, bottomAnchor.offsetTop - chatLog.clientHeight + bottomAnchor.offsetHeight + 12);
+        chatLog.scrollTop = targetTop;
+      });
+    });
+  }
+
+  function keepChatBottom(force = false) {
+    scrollToBottomAnchor(force);
+  }
+
+  function createMessageElement(role, text, extraClass = '') {
+    const div = document.createElement('div');
+    div.className = 'chat-bubble ' + (role === 'user' ? 'user' : 'ai') + (extraClass ? ' ' + extraClass : '');
+    div.innerHTML = String(text || '').replace(/\n/g, '<br>');
+    return div;
+  }
+
+  function appendMessage(role, text, extraClass = '') {
+    const div = createMessageElement(role, text, extraClass);
+    chatLog.insertBefore(div, bottomAnchor);
+    keepChatBottom();
+    return div;
+  }
+
+  async function sendMessage() {
+    const question = input.value.trim();
+    if (!question) return;
+
+    shouldAutoScroll = isNearBottom();
+    appendMessage('user', question);
+    history.push({ role: 'user', text: question });
+    input.value = '';
+    typing.style.display = 'block';
+    sendBtn.disabled = true;
+
+    const thinkingBubble = appendMessage('ai', '正在分析你的密码风险，请稍候…', 'thinking');
+    scrollToBottomAnchor(true);
+
+    try {
+      const resp = await fetch("{{ url_for('api_ai_chat') }}", {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question, history })
+      });
+      const data = await resp.json();
+      const answer = data.ok ? (data.answer || '未获得有效回复。') : (data.error || '调用失败，请稍后重试。');
+      thinkingBubble.innerHTML = String(answer || '').replace(/\n/g, '<br>');
+      thinkingBubble.classList.remove('thinking');
+      history.push({ role: 'ai', text: answer });
+      scrollToBottomAnchor(true);
+    } catch (error) {
+      const msg = '网络错误，暂时无法连接 AI 助手。';
+      thinkingBubble.innerHTML = msg;
+      thinkingBubble.classList.remove('thinking');
+      history.push({ role: 'ai', text: msg });
+      scrollToBottomAnchor(true);
+    } finally {
+      typing.style.display = 'none';
+      sendBtn.disabled = false;
+      keepChatBottom(true);
+    }
+  }
+
+  chatLog.addEventListener('scroll', () => {
+    shouldAutoScroll = isNearBottom();
+  });
+
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    sendMessage().catch(() => {
+      form.submit();
+    });
+  });
+
+  window.addEventListener('load', () => {
+    shouldAutoScroll = true;
+    scrollToBottomAnchor(true);
+  });
+</script>
+{% endblock %}
+

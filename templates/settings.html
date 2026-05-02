@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}设置{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="badge-soft mb-3">Model Settings</div>
+    <h1 class="page-title">系统设置</h1>
+    <p class="page-subtitle">配置 AI 安全助手所需的大模型提供商、接口地址与模型参数。</p>
+  </div>
+</div>
+
+<div class="section-card">
+  <form method="post">
+    <div class="mb-3">
+      <label class="form-label">API 类型</label>
+      <select class="form-select" name="provider">
+        <option value="disabled" {% if cfg.provider=='disabled' %}selected{% endif %}>禁用（仅规则/本地）</option>
+        <option value="deepseek" {% if cfg.provider=='deepseek' %}selected{% endif %}>DeepSeek</option>
+        <option value="zhipu" {% if cfg.provider=='zhipu' %}selected{% endif %}>智谱 AI</option>
+        <option value="wenxin" {% if cfg.provider=='wenxin' %}selected{% endif %}>百度文心（需兼容网关）</option>
+        <option value="openai_compatible" {% if cfg.provider=='openai_compatible' %}selected{% endif %}>OpenAI Compatible</option>
+      </select>
+      <div class="form-text">建议优先使用 DeepSeek 或智谱，以提升助手在安全解释与优先级推荐中的表达质量。</div>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">API Key</label>
+      <input class="form-control" name="api_key" value="{{ cfg.api_key }}">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Base URL</label>
+      <input class="form-control" name="base_url" value="{{ cfg.base_url }}" placeholder="例如：https://api.deepseek.com">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">模型名称</label>
+      <input class="form-control" name="model" value="{{ cfg.model }}" placeholder="例如：deepseek-chat / glm-4-flash">
+    </div>
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label class="form-label">max_tokens</label>
+        <input class="form-control" type="number" name="max_tokens" value="{{ cfg.max_tokens }}">
+      </div>
+      <div class="col-md-6 mb-3">
+        <label class="form-label">timeout_seconds</label>
+        <input class="form-control" type="number" name="timeout_seconds" value="{{ cfg.timeout_seconds }}">
+      </div>
+    </div>
+    <div class="d-flex justify-content-between mt-4">
+      <a href="{{ url_for('vault') }}" class="btn btn-secondary">返回</a>
+      <button type="submit" class="btn btn-primary px-4">保存</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
